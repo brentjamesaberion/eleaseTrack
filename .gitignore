@@ -1,0 +1,5 @@
+# Root-level ignores (frontend/ and backend/ have their own .gitignore files)
+.idea/
+.vscode/
+*.log
+.DS_Store
