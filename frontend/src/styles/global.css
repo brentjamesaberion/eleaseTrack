@@ -99,13 +99,6 @@ a {
 }
 
 
-/* Dashboard hero + stats: stacked on phones, side by side on wider screens. */
-.dash-top {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 /* Form fields: one column on phones, two on wider screens. */
 .form-grid {
   display: flex;
@@ -234,12 +227,6 @@ a {
 
 .stat__value--danger {
   color: var(--overdue-text);
-}
-
-.section-title {
-  margin: 4px 0 0;
-  font-size: 16px;
-  font-weight: 600;
 }
 
 /* ---------- List rows ---------- */
@@ -509,12 +496,11 @@ button.row:hover {
   position: relative;
 }
 
-.search svg {
+.search img {
   position: absolute;
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--muted);
   pointer-events: none;
 }
 
@@ -868,35 +854,6 @@ button.row:hover {
     gap: 20px;
   }
 
-  .dash-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
-    align-items: stretch;
-  }
-
-  .dash-top .hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .dash-top .stats {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .dash-top .stat {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .dash-top .stat__value {
-    margin-top: 0;
-    font-size: 22px;
-  }
-
   .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -966,23 +923,6 @@ button.row:hover {
     gap: 24px;
   }
 
-  .dash-top {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  }
-
-  .dash-top .stats {
-    flex-direction: row;
-  }
-
-  .dash-top .stat {
-    display: block;
-  }
-
-  .dash-top .stat__value {
-    margin-top: 4px;
-    font-size: 26px;
-  }
-
   .list--grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -990,28 +930,14 @@ button.row:hover {
 
 /* ---------- Small extras ---------- */
 
-/* The menu icons (navItems.jsx): outlined lines in the text color */
+/* The menu icons (navItems.jsx) are images, so their color is fixed in the .svg file.
+   To show which page you're on, other icons are faded and the current one is not. */
 .nav-icon {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  opacity: 0.6;
 }
 
-/* "Let this tenant sign in" checkbox on the Add tenant page */
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-weight: 600;
-}
-
-.checkbox-row input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--teal);
+.active .nav-icon {
+  opacity: 1;
 }
 
 /* "Sent to the landlord" message after sending a payment */

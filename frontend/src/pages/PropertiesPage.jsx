@@ -36,10 +36,6 @@ export default function PropertiesPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (!propertyCode) {
-      setError('Enter the property code.')
-      return
-    }
 
     let defaultRent = null
     if (rent) defaultRent = Number(rent)

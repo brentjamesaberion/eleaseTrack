@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-
 import { TextField } from '../components/Field'
 import PageHeader from '../components/PageHeader'
 import StatusPill from '../components/StatusPill'
@@ -61,7 +60,6 @@ export default function MyBillsPage({ tenantId }) {
 
     try {
       await sendData('PUT', '/api/utilities/' + openId + '/confirm', {
-        tenantId: tenantId,
         amount: amountPaid,
         proofImage: picture || null,
       })

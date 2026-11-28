@@ -42,7 +42,7 @@ public class LoginService {
             return Map.of("role", "ADMIN", "name", "Landlord");
         }
 
-        Tenant tenant = tenants.findById(user.tenantId).orElseThrow();
+        Tenant tenant = tenants.findById(user.tenantId).orElse(null);
         if (tenant.status.equals("MOVED_OUT")) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "This tenant has moved out");
         }

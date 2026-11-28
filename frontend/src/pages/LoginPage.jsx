@@ -30,10 +30,7 @@ export default function LoginPage({ onLogin }) {
         <div className="page page--login">
           <div className="brand">
             <div className="brand__mark">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2">
-                <path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
-                <path d="M9 21v-6h6v6" />
-              </svg>
+              <img src="/icons/logo.svg" width="34" height="34" alt="" />
             </div>
             <h1 className="brand__name">eLeaseTrack</h1>
             <div className="brand__tagline">Manage your rentals in one place</div>

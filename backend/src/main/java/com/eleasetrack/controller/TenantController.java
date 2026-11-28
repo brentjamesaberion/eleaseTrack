@@ -28,7 +28,7 @@ public class TenantController {
         return tenantService.getAllTenants();
     }
 
-    /** GET /api/tenants/5 -> tenant number 5 (or a 404 error) */
+    /** GET /api/tenants/5 -> tenant number 5 */
     @GetMapping("/api/tenants/{id}")
     public Tenant getTenant(@PathVariable Long id) {
         return tenantService.getTenant(id);

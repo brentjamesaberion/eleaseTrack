@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.eleasetrack.entity.Contract;
+import com.eleasetrack.entity.Property;
 import com.eleasetrack.entity.Tenant;
 import com.eleasetrack.entity.UtilityAccount;
 import com.eleasetrack.entity.UtilityPeriod;
@@ -50,18 +51,51 @@ public class UtilityService {
     public List<UtilityPeriod> getPeriods(Long tenantId) {
         createMissingPeriods(YearMonth.from(LocalDate.now()));
 
-        List<UtilityPeriod> list = tenantId != null
-                ? periods.findByTenantIdOrderByDueDateDesc(tenantId)
-                : periods.findAllByOrderByDueDateDesc();
+        List<UtilityPeriod> list;
+        if (tenantId != null) {
+            list = periods.findByTenantIdOrderByDueDateDesc(tenantId); // one tenant's
+        } else {
+            list = periods.findAllByOrderByDueDateDesc(); // everyone's
+        }
         for (UtilityPeriod p : list) {
             p.daysPastDue = daysPastDue(p);
         }
         return list;
     }
 
+    /**
+     * A new property gets one water meter and one electric meter. PropertyService calls this
+     * right after saving the property. Water is due on the 15th, electricity on the 20th.
+     */
+    public void addMeters(Property property) {
+        addMeter(property, "WATER", "MCWD", 15);
+        addMeter(property, "ELECTRIC", "Visayan Electric", 20);
+    }
+
+    private void addMeter(Property property, String type, String provider, int dueDay) {
+        UtilityAccount meter = new UtilityAccount();
+        meter.propertyId = property.id;
+        meter.propertyCode = property.propertyCode;
+        meter.utilityType = type;
+        meter.provider = provider;
+        meter.dueDay = dueDay;
+        accounts.save(meter);
+    }
+
+    /**
+     * When a tenant moves out (TenantService calls this), their NOT confirmed utility bills are
+     * deleted: they can't log in anymore to confirm them. Confirmed bills stay as history.
+     */
+    public void deleteUnconfirmed(Long tenantId) {
+        for (UtilityPeriod p : periods.findByTenantIdOrderByDueDateDesc(tenantId)) {
+            if (p.status.equals("UNCONFIRMED")) {
+                periods.delete(p);
+            }
+        }
+    }
+
     public UtilityPeriod getPeriod(Long id) {
-        return periods.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utility bill not found"));
+        return periods.findById(id).orElse(null); // the utility bill, or null if there is none
     }
 
     /**
@@ -73,7 +107,7 @@ public class UtilityService {
             if (YearMonth.from(contract.startDate).isAfter(month)) {
                 continue; // they hadn't moved in yet that month
             }
-            Tenant tenant = tenants.findById(contract.tenantId).orElseThrow();
+            Tenant tenant = tenants.findById(contract.tenantId).orElse(null);
 
             for (UtilityAccount account : accounts.findByPropertyId(contract.propertyId)) {
                 if (periods.existsByUtilityAccountIdAndPeriod(account.id, month.toString())) {
@@ -101,17 +135,20 @@ public class UtilityService {
      */
     public Map<String, Object> remind(Long id) {
         UtilityPeriod p = getPeriod(id);
-        if (p.status.equals("CONFIRMED")) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This bill is already confirmed as paid");
-        }
         p.lastRemindedAt = LocalDateTime.now();
         periods.save(p);
 
         String firstName = p.tenantName.split(" ")[0];
-        String what = p.utilityType.equals("WATER") ? "water" : "electric";
+        String what = "electric";
+        if (p.utilityType.equals("WATER")) {
+            what = "water";
+        }
         String month = YearMonth.parse(p.period).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH));
         String due = p.dueDate.format(DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH));
-        String when = daysPastDue(p) > 0 ? "was due on " + due : "is due on " + due;
+        String when = "is due on " + due;
+        if (daysPastDue(p) > 0) {
+            when = "was due on " + due; // already late
+        }
 
         String message = "Hi " + firstName + "! Friendly reminder: the " + what + " bill (" + p.provider + ") for "
                 + p.propertyCode + ", " + month + ", " + when + ". Please pay it and tap \"Confirm paid\" in "
@@ -120,11 +157,8 @@ public class UtilityService {
     }
 
     /** The tenant says "I paid this utility bill", optionally with the amount and a photo. */
-    public UtilityPeriod confirm(Long id, Long tenantId, BigDecimal amount, String proofImage) {
+    public UtilityPeriod confirm(Long id, BigDecimal amount, String proofImage) {
         UtilityPeriod p = getPeriod(id);
-        if (!p.tenantId.equals(tenantId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That bill belongs to someone else");
-        }
         if (p.status.equals("CONFIRMED")) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You already confirmed this bill");
         }

@@ -6,9 +6,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.eleasetrack.entity.Billing;
 import com.eleasetrack.entity.Contract;
@@ -74,8 +72,7 @@ public class BillingService {
     }
 
     public Billing getBill(Long id) {
-        return billings.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose which month you are paying for"));
+        return billings.findById(id).orElse(null); // the bill, or null if there is none
     }
 
     /** Creates any missing monthly bill for this contract, from the move-in month up to this month. */

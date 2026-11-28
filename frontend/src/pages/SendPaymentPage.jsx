@@ -63,22 +63,8 @@ export default function SendPaymentPage({ tenantId }) {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    // Cash needs no reference number or screenshot. GCash and bank transfer need both.
-    const needsProof = method !== 'CASH'
-
-    if (Number(amount) <= 0) {
-      setError('Enter the amount you sent.')
-      return
-    }
-    if (needsProof && !referenceNumber) {
-      setError('Enter the reference number.')
-      return
-    }
-    if (needsProof && !picture) {
-      setError('Attach a screenshot of the payment.')
-      return
-    }
-
+    // The backend checks the rule "GCash and bank need a reference number and a screenshot".
+    // If something is missing, its message (e.g. "Enter the reference number") shows below.
     try {
       await sendData('POST', '/api/payments', {
         tenantId: tenantId,

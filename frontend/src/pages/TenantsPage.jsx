@@ -22,8 +22,8 @@ function tenantStatus(tenant) {
   return tenant.rent.status
 }
 
-/** /admin/tenants — search + filter happen right here in the browser, no extra requests. */
-export default function TenantsPage() {
+/** /admin/tenants — the landlord's first page after login. Search + filter happen right here in the browser, no extra requests. */
+export default function TenantsPage({ onLogout }) {
   const [tenants, setTenants] = useState(null)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('ALL')
@@ -46,9 +46,15 @@ export default function TenantsPage() {
     <PageHeader
       title="Tenants"
       action={
-        <Link to="/admin/tenants/new" className="btn btn--primary btn--small">
-          Add tenant
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          {/* Phones have no sidebar, so the landlord signs out here (hidden on big screens) */}
+          <button type="button" className="link-btn hide-lg" onClick={onLogout}>
+            Sign out
+          </button>
+          <Link to="/admin/tenants/new" className="btn btn--primary btn--small">
+            Add tenant
+          </Link>
+        </div>
       }
     />
   )
@@ -87,10 +93,7 @@ export default function TenantsPage() {
 
       <div className="toolbar">
         <div className="search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
+          <img src="/icons/search.svg" width="18" height="18" alt="" />
           <input
             type="search"
             className="input"

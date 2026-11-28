@@ -1,9 +1,7 @@
 package com.eleasetrack.service;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -43,23 +41,14 @@ public class PaymentService {
     }
 
     public Payment getPayment(Long id) {
-        return payments.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+        return payments.findById(id).orElse(null); // the payment, or null if there is none
     }
 
-    /** A tenant sends a payment for one of their bills. All checks first, then save. */
+    /** A tenant sends a payment for one of their bills. */
     public Payment addPayment(Payment payment) {
         Billing bill = billingService.getBill(payment.billingId);
-        Contract contract = contracts.findById(bill.contractId).orElseThrow();
-        if (!contract.tenantId.equals(payment.tenantId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That bill belongs to someone else");
-        }
-        if (payment.amount == null || payment.amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter the amount you sent");
-        }
-        if (!Set.of("GCASH", "CASH", "BANK").contains(payment.method)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a payment method");
-        }
+        Contract contract = contracts.findById(bill.contractId).orElse(null);
+
         // Rule: GCash and bank need a reference number AND a screenshot. Cash needs neither.
         if (!payment.method.equals("CASH")) {
             if (payment.referenceNumber == null || payment.referenceNumber.isBlank()) {
@@ -70,7 +59,7 @@ public class PaymentService {
             }
         }
 
-        Tenant tenant = tenants.findById(contract.tenantId).orElseThrow();
+        Tenant tenant = tenants.findById(contract.tenantId).orElse(null);
         payment.tenantName = tenant.fullName;
         payment.propertyCode = contract.propertyCode;
         payment.period = bill.period;

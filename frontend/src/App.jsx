@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useNavigate } from 'react-router'
 
 import AppShell from './components/AppShell'
 import { ADMIN_NAV, TENANT_NAV } from './components/navItems'
 import AddTenantPage from './pages/AddTenantPage'
-import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import MyBillsPage from './pages/MyBillsPage'
 import PaymentApprovalPage from './pages/PaymentApprovalPage'
@@ -32,6 +31,7 @@ function loadSavedUser() {
  */
 export default function App() {
   const [user, setUser] = useState(loadSavedUser())
+  const navigate = useNavigate()
 
   function handleLogin(loggedInUser) {
     setUser(loggedInUser)
@@ -41,6 +41,7 @@ export default function App() {
   function handleLogout() {
     setUser(null)
     localStorage.removeItem('user')
+    navigate('/') // also change the address bar, so it doesn't still say /me/pay
   }
 
   // 1. Nobody logged in
@@ -64,16 +65,15 @@ export default function App() {
   if (user.role === 'ADMIN') {
     return (
       <Routes>
-        <Route path="/admin" element={inFrame(<DashboardPage onLogout={handleLogout} />, ADMIN_NAV, true)} />
-        <Route path="/admin/tenants" element={inFrame(<TenantsPage />, ADMIN_NAV, true)} />
+        <Route path="/admin/tenants" element={inFrame(<TenantsPage onLogout={handleLogout} />, ADMIN_NAV, true)} />
         <Route path="/admin/tenants/new" element={inFrame(<AddTenantPage />, ADMIN_NAV, false)} />
         <Route path="/admin/tenants/:id" element={inFrame(<TenantDetailPage />, ADMIN_NAV, false)} />
         <Route path="/admin/payments" element={inFrame(<PaymentsPage />, ADMIN_NAV, true)} />
         <Route path="/admin/payments/:id" element={inFrame(<PaymentApprovalPage />, ADMIN_NAV, false)} />
         <Route path="/admin/utilities" element={inFrame(<UtilityBoardPage />, ADMIN_NAV, true)} />
         <Route path="/admin/properties" element={inFrame(<PropertiesPage />, ADMIN_NAV, true)} />
-        {/* path="*" = any other URL. <Navigate> sends the browser to /admin instead. */}
-        <Route path="*" element={<Navigate to="/admin" replace />} />
+        {/* path="*" = any other URL. <Navigate> sends the browser to the Tenants page instead. */}
+        <Route path="*" element={<Navigate to="/admin/tenants" replace />} />
       </Routes>
     )
   }

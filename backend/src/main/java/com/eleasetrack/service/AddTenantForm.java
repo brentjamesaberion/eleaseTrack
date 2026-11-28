@@ -16,11 +16,10 @@ public class AddTenantForm {
     public Long propertyId;
     public BigDecimal monthlyRent;
     public LocalDate startDate;
-    public LocalDate endDate; // optional
     public BigDecimal depositAmount;
     public BigDecimal advanceAmount;
 
-    // the login (optional)
+    // the login (required)
     public String username;
     public String password;
 }

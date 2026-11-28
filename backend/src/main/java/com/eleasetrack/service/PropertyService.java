@@ -1,7 +1,6 @@
 package com.eleasetrack.service;
 
 import java.util.List;
-import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,9 +19,11 @@ import com.eleasetrack.repository.PropertyRepository;
 public class PropertyService {
 
     private final PropertyRepository properties;
+    private final UtilityService utilityService; // to give each new property its utility meters
 
-    public PropertyService(PropertyRepository properties) {
+    public PropertyService(PropertyRepository properties, UtilityService utilityService) {
         this.properties = properties;
+        this.utilityService = utilityService;
     }
 
     public List<Property> getAllProperties() {
@@ -30,21 +31,18 @@ public class PropertyService {
     }
 
     public Property addProperty(Property property) {
-        // Check everything first, save last.
-        if (property.propertyCode == null || property.propertyCode.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter the property code");
-        }
         property.propertyCode = property.propertyCode.trim().toUpperCase(); // "a5" -> "A5"
+
+        // Rule: two properties can't have the same code.
         if (properties.existsByPropertyCode(property.propertyCode)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "There is already a property " + property.propertyCode);
-        }
-        if (!Set.of("COMMERCIAL", "APARTMENT").contains(property.propertyType)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose commercial or apartment");
         }
 
         property.status = "VACANT"; // rule: a new property has nobody in it
         property.tenantId = null;
         property.tenantName = null;
-        return properties.save(property); // INSERT INTO property ... (save() also fills in property.id)
+        property = properties.save(property); // INSERT INTO property ... (save() also fills in property.id)
+        utilityService.addMeters(property); // one water + one electric meter (Feature 3)
+        return property;
     }
 }

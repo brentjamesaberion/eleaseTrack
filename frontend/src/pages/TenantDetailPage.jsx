@@ -117,10 +117,12 @@ export default function TenantDetailPage() {
                 <dt>Move-in</dt>
                 <dd>{longDate(contract.startDate)}</dd>
               </div>
-              <div className="kv__row">
-                <dt>{movedOut ? 'Moved out' : 'Contract ends'}</dt>
-                <dd>{longDate(contract.endDate)}</dd>
-              </div>
+              {movedOut && (
+                <div className="kv__row">
+                  <dt>Moved out</dt>
+                  <dd>{longDate(contract.endDate)}</dd>
+                </div>
+              )}
               <div className="kv__row">
                 <dt>Deposit / advance</dt>
                 <dd>

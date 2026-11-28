@@ -8,7 +8,7 @@ import { PROPERTY_TYPE_LABEL, peso, todayText } from '../lib/format'
 
 /**
  * /admin/tenants/new — a form. Each input has its own piece of state.
- * Saving creates the tenant, their contract and (if ticked) their login.
+ * Saving creates the tenant, their contract and their login.
  */
 export default function AddTenantPage() {
   const navigate = useNavigate() // lets us go to another page from code (after saving)
@@ -19,10 +19,8 @@ export default function AddTenantPage() {
   const [propertyId, setPropertyId] = useState('')
   const [monthlyRent, setMonthlyRent] = useState('')
   const [startDate, setStartDate] = useState(todayText())
-  const [endDate, setEndDate] = useState('')
   const [depositAmount, setDepositAmount] = useState('')
   const [advanceAmount, setAdvanceAmount] = useState('')
-  const [canLogin, setCanLogin] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -41,37 +39,8 @@ export default function AddTenantPage() {
     loadProperties()
   }, [])
 
-  // Picking a property fills in its usual rent for rent, deposit and advance (you can still change them).
-  function chooseProperty(id) {
-    setPropertyId(id)
-    const property = properties.find((p) => String(p.id) === id)
-    let rent = ''
-    if (property.defaultRent) rent = String(property.defaultRent)
-    setMonthlyRent(rent)
-    setDepositAmount(rent)
-    setAdvanceAmount(rent)
-  }
-
   async function handleSubmit(event) {
     event.preventDefault() // stop the browser from reloading the page
-
-    // Check the form before sending.
-    if (!fullName || !phone || !propertyId || !monthlyRent || !startDate) {
-      setError('Please fill in name, phone, property, rent and move-in date.')
-      return
-    }
-    if (canLogin && (!username || !password)) {
-      setError('Enter a username and password, or untick "Let this tenant sign in".')
-      return
-    }
-
-    // Empty boxes are sent as null ("nothing").
-    let loginName = null
-    let loginPassword = null
-    if (canLogin) {
-      loginName = username
-      loginPassword = password
-    }
 
     try {
       const saved = await sendData('POST', '/api/tenants', {
@@ -80,11 +49,10 @@ export default function AddTenantPage() {
         propertyId: Number(propertyId),
         monthlyRent: Number(monthlyRent),
         startDate: startDate,
-        endDate: endDate || null,
         depositAmount: Number(depositAmount || 0),
         advanceAmount: Number(advanceAmount || 0),
-        username: loginName,
-        password: loginPassword,
+        username: username,
+        password: password,
       })
       navigate('/admin/tenants/' + saved.id) // go to the new tenant's page
     } catch (err) {
@@ -130,7 +98,7 @@ export default function AddTenantPage() {
         <div className="card form">
           <h2 className="card__title" style={{ margin: 0 }}>Contract</h2>
           <div className="form-grid">
-            <SelectField label="Property" value={propertyId} onChange={chooseProperty}>
+            <SelectField label="Property" value={propertyId} onChange={setPropertyId}>
               <option value="" disabled>
                 Choose a vacant property
               </option>
@@ -142,10 +110,7 @@ export default function AddTenantPage() {
             </SelectField>
             <TextField label="Monthly rent" type="number" placeholder="15000" value={monthlyRent} onChange={setMonthlyRent} />
           </div>
-          <div className="field-pair">
-            <TextField label="Move-in date" type="date" value={startDate} onChange={setStartDate} />
-            <TextField label="Contract ends" hint="optional" type="date" value={endDate} onChange={setEndDate} />
-          </div>
+          <TextField label="Move-in date" type="date" value={startDate} onChange={setStartDate} />
           <div className="field-pair">
             <TextField label="Deposit" type="number" value={depositAmount} onChange={setDepositAmount} />
             <TextField label="Advance" type="number" value={advanceAmount} onChange={setAdvanceAmount} />
@@ -156,18 +121,12 @@ export default function AddTenantPage() {
         </div>
 
         <div className="card form">
-          <label className="checkbox-row">
-            <input type="checkbox" checked={canLogin} onChange={(e) => setCanLogin(e.target.checked)} />
-            Let this tenant sign in
-          </label>
-
-          {/* Only show these two boxes when the checkbox is ticked */}
-          {canLogin && (
-            <div className="form">
-              <TextField label="Username" hint="email or phone" value={username} onChange={setUsername} />
-              <TextField label="Password" value={password} onChange={setPassword} />
-            </div>
-          )}
+          <h2 className="card__title" style={{ margin: 0 }}>Login</h2>
+          <p className="row__sub" style={{ margin: 0 }}>
+            The tenant signs in with these to see their bills and send payments.
+          </p>
+          <TextField label="Username" hint="email or phone" value={username} onChange={setUsername} />
+          <TextField label="Password" value={password} onChange={setPassword} />
         </div>
 
         {error && <div className="notice notice--error">{error}</div>}
