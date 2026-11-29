@@ -25,12 +25,11 @@ export default function PaymentApprovalPage() {
     loadPayment()
   }, [])
 
-  // action is 'approve' or 'reject'. The backend sends back the changed payment,
-  // we put it in state, and the page redraws with the new status.
+  // action is 'approve' or 'reject'. After saving, load the payment again to show its new status.
   async function decide(action) {
     try {
-      const updated = await sendData('PUT', '/api/payments/' + id + '/' + action)
-      setPayment(updated)
+      await sendData('PUT', '/api/payments/' + id + '/' + action)
+      loadPayment()
     } catch (err) {
       alert(err.message) // e.g. "This payment was already approved" (409)
     }

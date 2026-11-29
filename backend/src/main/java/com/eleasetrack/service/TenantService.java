@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.eleasetrack.entity.Contract;
@@ -67,7 +68,11 @@ public class TenantService {
     /**
      * Adds a tenant, their contract and their login, and moves them into the property.
      * The only check: the name and the login must be filled in. Everything else is trusted.
+     *
+     * @Transactional = all or nothing. If anything fails halfway (e.g. no property was picked),
+     * every save in this method is undone, so we never keep a half-made tenant.
      */
+    @Transactional
     public Tenant addTenant(AddTenantForm form) {
         // isBlank() = empty or only spaces. Checked BEFORE saving anything, so nothing half-saved is left behind.
         if (form.fullName.isBlank() || form.username.isBlank() || form.password.isBlank()) {
@@ -113,7 +118,9 @@ public class TenantService {
      * The tenant leaves. Everything about them is DELETED from the database: their rent bills,
      * payments, utility bills, contract, login and the tenant row itself.
      * Their property becomes VACANT again so a new tenant can move in.
+     * @Transactional: all or nothing, like addTenant.
      */
+    @Transactional
     public void moveOut(Long id) {
         Tenant tenant = getTenant(id); // also gives us tenant.contract
         Contract contract = tenant.contract;

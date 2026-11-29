@@ -38,7 +38,6 @@ public class Payment {
     public String status; // "PENDING" -> landlord decides -> "APPROVED" or "REJECTED" (only once)
 
     public LocalDateTime submittedAt;
-    public LocalDateTime decidedAt; // when it was approved/rejected
 
     /**
      * The screenshot, saved as text: "data:image/png;base64,iVBORw0KG..."

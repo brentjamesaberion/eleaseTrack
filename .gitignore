@@ -3,3 +3,7 @@
 .vscode/
 *.log
 .DS_Store
+
+# Claude files stay local only (never on GitHub)
+CLAUDE.md
+.claude/
