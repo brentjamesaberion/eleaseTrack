@@ -118,7 +118,7 @@ export default function TenantDetailPage() {
               </div>
               <div className="kv__row">
                 <dt>Login</dt>
-                <dd>{tenant.username || 'No login'}</dd>
+                <dd>{tenant.username}</dd>
               </div>
             </dl>
           </section>

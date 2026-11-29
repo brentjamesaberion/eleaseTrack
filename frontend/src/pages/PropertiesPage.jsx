@@ -32,14 +32,11 @@ export default function PropertiesPage() {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    let defaultRent = null
-    if (rent) defaultRent = Number(rent)
-
     try {
       await sendData('POST', '/api/properties', {
         propertyCode: propertyCode,
         propertyType: propertyType,
-        defaultRent: defaultRent,
+        defaultRent: Number(rent),
       })
       // Saved. Empty the form, hide it, and load the list again so the new property shows.
       setPropertyCode('')
@@ -90,7 +87,7 @@ export default function PropertiesPage() {
               <option value="COMMERCIAL">Commercial</option>
             </SelectField>
           </div>
-          <TextField label="Rent" hint="optional" type="number" placeholder="5000" value={rent} onChange={setRent} />
+          <TextField label="Rent" type="number" placeholder="5000" value={rent} onChange={setRent} />
           {error && <div className="notice notice--error">{error}</div>}
           <div className="btn-row">
             <button type="button" className="btn btn--secondary" onClick={() => setShowForm(false)}>

@@ -2,9 +2,7 @@ package com.eleasetrack.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.eleasetrack.entity.Property;
 import com.eleasetrack.repository.PropertyRepository;
@@ -30,14 +28,8 @@ public class PropertyService {
         return properties.findAllByOrderByPropertyCode();
     }
 
+    /** Adds a property. No checks: it's a demo, so we trust that the form was filled in correctly. */
     public Property addProperty(Property property) {
-        property.propertyCode = property.propertyCode.trim().toUpperCase(); // "a5" -> "A5"
-
-        // Rule: two properties can't have the same code.
-        if (properties.existsByPropertyCode(property.propertyCode)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "There is already a property " + property.propertyCode);
-        }
-
         property.status = "VACANT"; // rule: a new property has nobody in it
         property.tenantId = null;
         property.tenantName = null;

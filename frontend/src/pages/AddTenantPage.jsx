@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 
 import { SelectField, TextField } from '../components/Field'
 import PageHeader from '../components/PageHeader'
@@ -39,12 +39,11 @@ export default function AddTenantPage() {
     loadProperties()
   }, [])
 
-  // Picking a property fills in its usual rent for rent, deposit and advance (you can still change them).
+  // Picking a property fills in its rent, deposit and advance (can still change).
   function chooseProperty(id) {
     setPropertyId(id)
     const property = properties.find((p) => String(p.id) === id)
-    let rent = ''
-    if (property.defaultRent) rent = String(property.defaultRent)
+    const rent = String(property.defaultRent)
     setMonthlyRent(rent)
     setDepositAmount(rent)
     setAdvanceAmount(rent)
@@ -60,14 +59,14 @@ export default function AddTenantPage() {
         propertyId: Number(propertyId),
         monthlyRent: Number(monthlyRent),
         startDate: startDate,
-        depositAmount: Number(depositAmount || 0),
-        advanceAmount: Number(advanceAmount || 0),
+        depositAmount: Number(depositAmount),
+        advanceAmount: Number(advanceAmount),
         username: username,
         password: password,
       })
       navigate('/admin/tenants/' + saved.id) // go to the new tenant's page
     } catch (err) {
-      setError(err.message)
+      setError(err.message) // e.g. "Please fill in the name, username and password"
     }
   }
 
@@ -81,17 +80,6 @@ export default function AddTenantPage() {
   }
 
   const vacantProperties = properties.filter((p) => p.status === 'VACANT')
-
-  if (vacantProperties.length === 0) {
-    return (
-      <div className="page page--narrow">
-        <PageHeader title="Add tenant" backTo="/admin/tenants" />
-        <div className="card empty">
-          Every property is occupied. <Link to="/admin/properties">Add a property</Link> first.
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="page page--narrow">
@@ -139,6 +127,7 @@ export default function AddTenantPage() {
           <TextField label="Username" hint="email or phone" value={username} onChange={setUsername} />
           <TextField label="Password" value={password} onChange={setPassword} />
         </div>
+
 
         {error && <div className="notice notice--error">{error}</div>}
 

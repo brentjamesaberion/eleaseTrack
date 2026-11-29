@@ -14,6 +14,4 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
 
     // SELECT * FROM property ORDER BY property_code
     List<Property> findAllByOrderByPropertyCode();
-
-    boolean existsByPropertyCode(String propertyCode);
-}
+}   

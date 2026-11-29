@@ -69,14 +69,13 @@ export default function TenantsPage({ onLogout }) {
   }
 
   // Step 2: the search box. Keep tenants whose name or property code contains the text.
-  const text = search.trim().toLowerCase()
-  if (text !== '') {
-    rows = rows.filter((t) => {
-      const name = t.fullName.toLowerCase()
-      const code = t.contract.propertyCode.toLowerCase()
-      return name.includes(text) || code.includes(text)
-    })
-  }
+  // (An empty search box matches everyone, because every text "includes" the empty text.)
+  const text = search.toLowerCase()
+  rows = rows.filter((t) => {
+    const name = t.fullName.toLowerCase()
+    const code = t.contract.propertyCode.toLowerCase()
+    return name.includes(text) || code.includes(text)
+  })
 
   return (
     <div className="page">
