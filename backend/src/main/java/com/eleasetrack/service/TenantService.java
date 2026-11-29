@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.eleasetrack.entity.Contract;
 import com.eleasetrack.entity.Tenant;
@@ -72,7 +73,11 @@ public class TenantService {
     /**
      * Adds a tenant, their contract and their login, and moves them into the property.
      * There are no checks here: it's a demo, so we trust that the form was filled in.
+     *
+     * @Transactional = all or nothing. If anything fails halfway (e.g. no property was picked),
+     * every save in this method is undone, so we never keep a half-made tenant.
      */
+    @Transactional
     public Tenant addTenant(AddTenantForm form) {
         Property property = properties.findById(form.propertyId).orElse(null);
 
@@ -119,7 +124,9 @@ public class TenantService {
      * The tenant leaves. Everything about them is DELETED from the database: their rent bills,
      * payments, utility bills, contract, login and the tenant row itself.
      * Their property becomes VACANT again so a new tenant can move in.
+     * @Transactional: all or nothing, like addTenant.
      */
+    @Transactional
     public void moveOut(Long id) {
         Tenant tenant = getTenant(id); // also gives us tenant.contract
 
