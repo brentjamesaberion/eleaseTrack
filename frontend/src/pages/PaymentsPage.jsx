@@ -53,12 +53,10 @@ export default function PaymentsPage() {
     }
   }
 
-  // Unpaid = what every current tenant still owes (all months). The backend worked out tenant.rent.
+  // Unpaid = what every tenant still owes (all months). The backend worked out tenant.rent.
   let unpaid = 0
   for (const t of tenants) {
-    if (t.status === 'ACTIVE') {
-      unpaid = unpaid + Number(t.rent.balance)
-    }
+    unpaid = unpaid + Number(t.rent.balance)
   }
 
   // The payments to show, depending on the chip that is selected.

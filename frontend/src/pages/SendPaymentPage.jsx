@@ -8,7 +8,7 @@ import { METHOD_LABEL, monthLabel, peso } from '../lib/format'
 
 /** /me/pay — the tenant sends proof of payment for one of their monthly bills. */
 export default function SendPaymentPage({ tenantId }) {
-  const [bills, setBills] = useState(null)
+  const [bills, setBills] = useState(null) // only the bills that still have something to pay
   const [sent, setSent] = useState(false) // true after the payment was sent
 
   // The form
@@ -22,10 +22,10 @@ export default function SendPaymentPage({ tenantId }) {
   async function loadBills() {
     try {
       const list = await getData('/api/billings?tenantId=' + tenantId)
-      setBills(list)
+      const unpaid = list.filter((b) => Number(b.balance) > 0)
+      setBills(unpaid)
 
       // Start the form on the oldest unpaid month, with what is left to pay on it.
-      const unpaid = list.filter((b) => Number(b.balance) > 0)
       if (unpaid.length > 0) {
         setBillingId(String(unpaid[0].id))
         setAmount(String(unpaid[0].balance))
@@ -106,9 +106,7 @@ export default function SendPaymentPage({ tenantId }) {
     )
   }
 
-  const unpaidBills = bills.filter((b) => Number(b.balance) > 0)
-
-  if (unpaidBills.length === 0) {
+  if (bills.length === 0) {
     return (
       <div className="page page--narrow">
         <PageHeader title="Send payment" backTo="/me" />
@@ -117,7 +115,7 @@ export default function SendPaymentPage({ tenantId }) {
     )
   }
 
-  const bill = unpaidBills.find((b) => String(b.id) === billingId) // the month picked in the form
+  const bill = bills.find((b) => String(b.id) === billingId) // the month picked in the form
 
   let proofHint = ''
   if (method === 'CASH') proofHint = 'optional'
@@ -135,7 +133,7 @@ export default function SendPaymentPage({ tenantId }) {
 
         <div className="card form">
           <SelectField label="For the month of" value={billingId} onChange={chooseBill}>
-            {unpaidBills.map((b) => (
+            {bills.map((b) => (
               <option key={b.id} value={b.id}>
                 {monthLabel(b.period)} · {peso(b.balance)} left
               </option>

@@ -14,6 +14,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     // SELECT * FROM payment WHERE tenant_id = ? ORDER BY submitted_at DESC
     List<Payment> findByTenantIdOrderBySubmittedAtDesc(Long tenantId);
 
-    // SELECT * FROM payment WHERE tenant_id = ? AND status = ?
-    List<Payment> findByTenantIdAndStatus(Long tenantId, String status);
+    // SELECT * FROM payment WHERE billing_id = ? AND status = ?
+    List<Payment> findByBillingIdAndStatus(Long billingId, String status);
 }

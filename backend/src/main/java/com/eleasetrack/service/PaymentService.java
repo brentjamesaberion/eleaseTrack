@@ -65,7 +65,6 @@ public class PaymentService {
         payment.period = bill.period;
         payment.status = "PENDING"; // rule: always pending, only the landlord can approve
         payment.submittedAt = LocalDateTime.now();
-        payment.decidedAt = null;
         return payments.save(payment);
     }
 
@@ -80,7 +79,6 @@ public class PaymentService {
                     "This payment was already " + payment.status.toLowerCase());
         }
         payment.status = newStatus;
-        payment.decidedAt = LocalDateTime.now();
         return payments.save(payment); // save() on an existing id = UPDATE
     }
 }

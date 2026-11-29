@@ -41,15 +41,12 @@ public class BillingService {
         createMissingBills(contract);
 
         List<Billing> bills = billings.findByContractIdOrderByPeriod(contract.id);
-        List<Payment> approved = payments.findByTenantIdAndStatus(contract.tenantId, "APPROVED");
 
         for (Billing bill : bills) {
-            // Add up the approved payments for this bill. Pending/rejected ones don't count.
+            // Add up this bill's APPROVED payments. Pending/rejected ones don't count.
             BigDecimal paid = BigDecimal.ZERO;
-            for (Payment p : approved) {
-                if (p.billingId.equals(bill.id)) {
-                    paid = paid.add(p.amount);
-                }
+            for (Payment p : payments.findByBillingIdAndStatus(bill.id, "APPROVED")) {
+                paid = paid.add(p.amount);
             }
             bill.paidAmount = paid;
 
@@ -62,12 +59,9 @@ public class BillingService {
         return bills;
     }
 
-    /** The bills of a tenant's newest contract (empty list if they have none). */
+    /** A tenant's bills. Every tenant has exactly one contract (Add tenant creates it). */
     public List<Billing> getBillsForTenant(Long tenantId) {
         Contract contract = contracts.findFirstByTenantIdOrderByStartDateDesc(tenantId).orElse(null);
-        if (contract == null) {
-            return List.of();
-        }
         return getBills(contract);
     }
 
@@ -82,11 +76,7 @@ public class BillingService {
     }
 
     /** Creates any missing monthly bill for this contract, from the move-in month up to this month. */
-    public void createMissingBills(Contract contract) {
-        if (!contract.status.equals("ACTIVE")) {
-            return; // an ended contract gets no new bills
-        }
-
+    private void createMissingBills(Contract contract) {
         // How many whole months the advance pays for. P 30,000 advance / P 15,000 rent = 2 months.
         int advanceMonths = contract.advanceAmount.divide(contract.monthlyRent, 0, RoundingMode.DOWN).intValue();
 
