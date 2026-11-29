@@ -81,7 +81,7 @@ Some words you'll see:
    first whole months (`coveredByAdvance`). A bill can be paid in several parts.
 3. **A payment is decided once.** It starts `PENDING`; the landlord approves or rejects it.
    Deciding again gives an error (409). Only `APPROVED` payments count toward a bill.
-4. **GCash and bank payments need a reference number and a screenshot.** Cash needs neither.
+4. **A payment must be more than ₱0. GCash and bank payments need a reference number and a screenshot.** Cash needs neither.
 5. **Utilities never touch rent.** The tenant pays MCWD / Visayan Electric directly. The app
    only tracks "confirmed" or "not confirmed" and how many days late. Confirming a utility
    bill never creates a payment.
@@ -210,7 +210,7 @@ Open http://localhost:5173.
 
 ### Logging in
 
-- Landlord: `admin` / `admin123` (the only login created for you).
+- Landlord: `admin` / `admin123` (built into the app, always works).
 - The database starts empty. Add properties first, then add tenants. Each tenant gets the
   username and password you type in the Add tenant form.
 - Every new property gets one water meter (MCWD, due the 15th) and one electric meter

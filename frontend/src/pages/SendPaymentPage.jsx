@@ -55,6 +55,7 @@ export default function SendPaymentPage({ tenantId }) {
       setError('The picture must be smaller than 2 MB.')
       return
     }
+    setError('') // a good picture: clear the old "too big" message
     const reader = new FileReader()
     reader.onload = () => setPicture(reader.result)
     reader.readAsDataURL(file)
@@ -62,6 +63,7 @@ export default function SendPaymentPage({ tenantId }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    setError('') // clear the message from the last try
 
     // The backend checks the rule "GCash and bank need a reference number and a screenshot".
     // If something is missing, its message (e.g. "Enter the reference number") shows below.

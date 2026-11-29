@@ -1,5 +1,6 @@
 package com.eleasetrack.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -48,6 +49,11 @@ public class PaymentService {
     public Payment addPayment(Payment payment) {
         Billing bill = billingService.getBill(payment.billingId);
         Contract contract = contracts.findById(bill.contractId).orElse(null);
+
+        // Rule: a payment must be more than P 0.
+        if (payment.amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter an amount more than 0");
+        }
 
         // Rule: GCash and bank need a reference number AND a screenshot. Cash needs neither.
         if (!payment.method.equals("CASH")) {
