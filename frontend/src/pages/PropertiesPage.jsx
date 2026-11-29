@@ -16,17 +16,12 @@ export default function PropertiesPage() {
   // The "Add property" form
   const [propertyCode, setPropertyCode] = useState('')
   const [propertyType, setPropertyType] = useState('APARTMENT')
-  const [description, setDescription] = useState('')
   const [rent, setRent] = useState('')
   const [error, setError] = useState('')
 
   async function loadProperties() {
-    try {
       const list = await getData('/api/properties')
       setProperties(list)
-    } catch (err) {
-      alert(err.message)
-    }
   }
 
   // useEffect with [] runs ONCE, right after the page first appears.
@@ -44,12 +39,10 @@ export default function PropertiesPage() {
       await sendData('POST', '/api/properties', {
         propertyCode: propertyCode,
         propertyType: propertyType,
-        description: description || null,
         defaultRent: defaultRent,
       })
       // Saved. Empty the form, hide it, and load the list again so the new property shows.
       setPropertyCode('')
-      setDescription('')
       setRent('')
       setError('')
       setShowForm(false)
@@ -97,10 +90,7 @@ export default function PropertiesPage() {
               <option value="COMMERCIAL">Commercial</option>
             </SelectField>
           </div>
-          <div className="field-pair">
-            <TextField label="Usual rent" hint="optional" type="number" placeholder="5000" value={rent} onChange={setRent} />
-            <TextField label="Description" hint="optional" value={description} onChange={setDescription} />
-          </div>
+          <TextField label="Rent" hint="optional" type="number" placeholder="5000" value={rent} onChange={setRent} />
           {error && <div className="notice notice--error">{error}</div>}
           <div className="btn-row">
             <button type="button" className="btn btn--secondary" onClick={() => setShowForm(false)}>
@@ -126,7 +116,6 @@ export default function PropertiesPage() {
               <StatusPill status={property.status} />
             </div>
             <div className="row__sub">{PROPERTY_TYPE_LABEL[property.propertyType]}</div>
-            {property.description && <div className="row__sub">{property.description}</div>}
 
             <div className="property-card__tenant">
               {property.tenantId && (
