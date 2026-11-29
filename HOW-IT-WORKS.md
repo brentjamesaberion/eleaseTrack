@@ -51,8 +51,8 @@ Some words you'll see:
   this URL". `@PathVariable` reads the `{id}` part, `@RequestBody` reads the JSON body.
 - `ResponseStatusException` — how a service says "no" (e.g. 401 wrong password, 409 already
   decided). Spring turns it into JSON with a `detail` message that the frontend shows.
-- `DemoData.java` — runs once when the backend starts. If there are no logins yet, it
-  creates `admin` / `admin123`. Everything else is added through the app.
+- The admin login `admin` / `admin123` is built into `LoginService`, so it always works,
+  even on an empty database. Everything else is added through the app.
 
 ### The tables
 

@@ -12,9 +12,9 @@ import com.eleasetrack.repository.TenantRepository;
 import com.eleasetrack.repository.UserRepository;
 
 /**
- * Login, demo style: no tokens, no encryption. We look the username up in the "users" table,
- * compare the password and tell the frontend who this is. The frontend remembers it.
- * (The landlord's account admin/admin123 is created by DemoData.)
+ * Login, demo style: no tokens, no encryption.
+ * The landlord's login (admin / admin123) is built into the code, so it always works,
+ * even on an empty database. Tenant logins are looked up in the "users" table.
  */
 @Service
 public class LoginService {
@@ -32,14 +32,16 @@ public class LoginService {
      *         or {"role":"TENANT", "name":"Ana Villanueva", "tenantId": 1}
      */
     public Map<String, Object> login(String username, String password) {
+        // The landlord: always there, not saved in the database.
+        if (username.equals("admin") && password.equals("admin123")) {
+            return Map.of("role", "ADMIN", "name", "Landlord");
+        }
+
+        // A tenant: look them up in the "users" table.
         User user = users.findByUsername(username.trim().toLowerCase()).orElse(null);
         if (user == null || !password.equals(user.password)) {
             // Sends back status 401 with {"detail": "Wrong username or password"}
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Wrong username or password");
-        }
-
-        if (user.role.equals("ADMIN")) {
-            return Map.of("role", "ADMIN", "name", "Landlord");
         }
 
         Tenant tenant = tenants.findById(user.tenantId).orElse(null);
