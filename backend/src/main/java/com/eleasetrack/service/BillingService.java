@@ -78,7 +78,11 @@ public class BillingService {
     /** Creates any missing monthly bill for this contract, from the move-in month up to this month. */
     private void createMissingBills(Contract contract) {
         // How many whole months the advance pays for. P 30,000 advance / P 15,000 rent = 2 months.
-        int advanceMonths = contract.advanceAmount.divide(contract.monthlyRent, 0, RoundingMode.DOWN).intValue();
+        // A rent of 0 would mean dividing by zero (Java crashes), so then the advance covers 0 months.
+        int advanceMonths = 0;
+        if (contract.monthlyRent.compareTo(BigDecimal.ZERO) > 0) {
+            advanceMonths = contract.advanceAmount.divide(contract.monthlyRent, 0, RoundingMode.DOWN).intValue();
+        }
 
         // Bills start at the move-in month. The advance pays for the first months:
         // moved in Oct 25 with 1 month advance -> Oct paid by advance, Nov 25 due, ...
