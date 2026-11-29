@@ -36,7 +36,7 @@ public class TenantService {
         this.utilityService = utilityService;
     }
 
-    /** Every tenant (also the ones who moved out), each with contract, rent status and login. */
+    /** Every tenant, each with contract, rent status and login. */
     public List<Tenant> getAllTenants() {
         List<Tenant> all = tenants.findAll();
         for (Tenant t : all) {
@@ -60,7 +60,7 @@ public class TenantService {
         if (contract != null && contract.status.equals("ACTIVE")) {
             tenant.rent = RentStatusService.summarize(contract, billingService.getBills(contract), LocalDate.now());
         } else {
-            tenant.rent = null; // moved-out tenants have no rent status
+            tenant.rent = null; // no contract = no rent status
         }
 
         User user = users.findByTenantId(tenant.id).orElse(null);
@@ -116,22 +116,15 @@ public class TenantService {
     }
 
     /**
-     * The tenant leaves. We ARCHIVE, never delete: the tenant becomes MOVED_OUT, the contract
-     * ENDED, and the property VACANT again. Their rent bills and payments stay in the database.
-     * Only their NOT confirmed utility bills are deleted, since they can't confirm them anymore.
+     * The tenant leaves. Everything about them is DELETED from the database: their rent bills,
+     * payments, utility bills, contract, login and the tenant row itself.
+     * Their property becomes VACANT again so a new tenant can move in.
      */
-    public Tenant moveOut(Long id) {
-        Tenant tenant = getTenant(id);
-
-        tenant.status = "MOVED_OUT";
-        tenants.save(tenant);
+    public void moveOut(Long id) {
+        Tenant tenant = getTenant(id); // also gives us tenant.contract
 
         Contract contract = tenant.contract;
         if (contract != null) {
-            contract.status = "ENDED";
-            contract.endDate = LocalDate.now();
-            contracts.save(contract);
-
             Property property = properties.findById(contract.propertyId).orElse(null);
             if (property != null) {
                 property.status = "VACANT";
@@ -139,10 +132,18 @@ public class TenantService {
                 property.tenantName = null;
                 properties.save(property);
             }
+
+            billingService.deleteBillsAndPayments(contract); // Feature 2's tables
+            contracts.delete(contract);                       // DELETE FROM contract ...
         }
 
-        utilityService.deleteUnconfirmed(tenant.id);
+        utilityService.deleteUtilityBills(tenant.id); // Feature 3's table
 
-        return getTenant(id);
+        User user = users.findByTenantId(tenant.id).orElse(null);
+        if (user != null) {
+            users.delete(user); // their login
+        }
+
+        tenants.delete(tenant); // DELETE FROM tenant WHERE id = ...
     }
 }

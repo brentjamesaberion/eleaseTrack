@@ -13,14 +13,7 @@ const FILTERS = [
   { value: 'PAID', label: 'Paid' },
   { value: 'DUE_SOON', label: 'Due soon' },
   { value: 'OVERDUE', label: 'Overdue' },
-  { value: 'MOVED_OUT', label: 'Moved out' },
 ]
-
-/** The pill for one tenant: their rent status, or "Moved out". */
-function tenantStatus(tenant) {
-  if (tenant.status === 'MOVED_OUT') return 'MOVED_OUT'
-  return tenant.rent.status
-}
 
 /** /admin/tenants — the landlord's first page after login. Search + filter happen right here in the browser, no extra requests. */
 export default function TenantsPage({ onLogout }) {
@@ -70,11 +63,9 @@ export default function TenantsPage({ onLogout }) {
 
   // Build the list to show. This runs again every time state changes (typing, clicking a chip).
   // Step 1: the chip.
-  let rows
-  if (filter === 'ALL') {
-    rows = tenants.filter((t) => t.status === 'ACTIVE') // "All" = everyone still renting
-  } else {
-    rows = tenants.filter((t) => tenantStatus(t) === filter)
+  let rows = tenants
+  if (filter !== 'ALL') {
+    rows = tenants.filter((t) => t.rent.status === filter)
   }
 
   // Step 2: the search box. Keep tenants whose name or property code contains the text.
@@ -115,7 +106,7 @@ export default function TenantsPage({ onLogout }) {
               badge={tenant.contract.propertyCode}
               title={tenant.fullName}
               subtitle={peso(tenant.contract.monthlyRent) + ' / month'}
-              right={<StatusPill status={tenantStatus(tenant)} />}
+              right={<StatusPill status={tenant.rent.status} />}
             />
           </li>
         ))}

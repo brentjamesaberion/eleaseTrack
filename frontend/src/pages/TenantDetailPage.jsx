@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 
 import PageHeader from '../components/PageHeader'
 import StatusPill from '../components/StatusPill'
@@ -17,6 +17,7 @@ function billText(bill) {
 /** /admin/tenants/:id */
 export default function TenantDetailPage() {
   const { id } = useParams() // reads ":id" from the URL:  /admin/tenants/3  ->  id = "3"
+  const navigate = useNavigate() // lets us go to another page from code (after moving out)
   const [tenant, setTenant] = useState(null)
   const [bills, setBills] = useState(null)
   const [payments, setPayments] = useState(null)
@@ -39,15 +40,16 @@ export default function TenantDetailPage() {
     loadTenant()
   }, [])
 
-  // The tenant leaves: the backend archives them and frees the property.
+  // The tenant leaves: the backend deletes them (and their bills, payments and login)
+  // and frees the property.
   async function moveOut() {
     // confirm() shows an OK / Cancel box and gives back true (OK) or false (Cancel)
-    const sure = confirm('Move ' + tenant.fullName + ' out? Their property becomes vacant. Their payment history is kept.')
+    const sure = confirm('Move ' + tenant.fullName + ' out? This deletes the tenant, their bills, payments and login. Their property becomes vacant.')
     if (!sure) return
 
     try {
       await sendData('PUT', '/api/tenants/' + id + '/move-out')
-      loadTenant() // ask the backend again so the page shows "Moved out"
+      navigate('/admin/tenants') // the tenant is gone, so go back to the list
     } catch (err) {
       alert(err.message)
     }
@@ -63,10 +65,6 @@ export default function TenantDetailPage() {
   }
 
   const contract = tenant.contract
-  const movedOut = tenant.status === 'MOVED_OUT'
-
-  let pillStatus = 'MOVED_OUT'
-  if (!movedOut) pillStatus = tenant.rent.status
 
   // The backend sends bills oldest first. slice() makes a copy, reverse() flips it: newest first.
   const newestBillsFirst = bills.slice().reverse()
@@ -85,7 +83,7 @@ export default function TenantDetailPage() {
                 Property {contract.propertyCode} · {tenant.phone}
               </div>
             </div>
-            <StatusPill status={pillStatus} />
+            <StatusPill status={tenant.rent.status} />
           </section>
 
           <section className="card">
@@ -95,19 +93,14 @@ export default function TenantDetailPage() {
                 <dd>{peso(contract.monthlyRent)}</dd>
               </div>
 
-              {!movedOut && (
-                <div className="kv__row">
-                  <dt>Balance</dt>
-                  <dd className={tenant.rent.balance > 0 ? 'text-danger' : ''}>{peso(tenant.rent.balance)}</dd>
-                </div>
-              )}
-
-              {!movedOut && (
-                <div className="kv__row">
-                  <dt>{tenant.rent.status === 'PAID' ? 'Next due' : 'Owed since'}</dt>
-                  <dd>{longDate(tenant.rent.dueDate)}</dd>
-                </div>
-              )}
+              <div className="kv__row">
+                <dt>Balance</dt>
+                <dd className={tenant.rent.balance > 0 ? 'text-danger' : ''}>{peso(tenant.rent.balance)}</dd>
+              </div>
+              <div className="kv__row">
+                <dt>{tenant.rent.status === 'PAID' ? 'Next due' : 'Owed since'}</dt>
+                <dd>{longDate(tenant.rent.dueDate)}</dd>
+              </div>
 
               <div className="kv__row">
                 <dt>Due every month on day</dt>
@@ -117,12 +110,6 @@ export default function TenantDetailPage() {
                 <dt>Move-in</dt>
                 <dd>{longDate(contract.startDate)}</dd>
               </div>
-              {movedOut && (
-                <div className="kv__row">
-                  <dt>Moved out</dt>
-                  <dd>{longDate(contract.endDate)}</dd>
-                </div>
-              )}
               <div className="kv__row">
                 <dt>Deposit / advance</dt>
                 <dd>
@@ -136,11 +123,9 @@ export default function TenantDetailPage() {
             </dl>
           </section>
 
-          {!movedOut && (
-            <button type="button" className="btn btn--danger btn--block" onClick={moveOut}>
-              Move out
-            </button>
-          )}
+          <button type="button" className="btn btn--danger btn--block" onClick={moveOut}>
+            Move out
+          </button>
         </div>
 
         <div className="split__col">

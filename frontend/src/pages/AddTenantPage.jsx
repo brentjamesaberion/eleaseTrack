@@ -39,6 +39,17 @@ export default function AddTenantPage() {
     loadProperties()
   }, [])
 
+  // Picking a property fills in its usual rent for rent, deposit and advance (you can still change them).
+  function chooseProperty(id) {
+    setPropertyId(id)
+    const property = properties.find((p) => String(p.id) === id)
+    let rent = ''
+    if (property.defaultRent) rent = String(property.defaultRent)
+    setMonthlyRent(rent)
+    setDepositAmount(rent)
+    setAdvanceAmount(rent)
+  }
+
   async function handleSubmit(event) {
     event.preventDefault() // stop the browser from reloading the page
 
@@ -98,7 +109,7 @@ export default function AddTenantPage() {
         <div className="card form">
           <h2 className="card__title" style={{ margin: 0 }}>Contract</h2>
           <div className="form-grid">
-            <SelectField label="Property" value={propertyId} onChange={setPropertyId}>
+            <SelectField label="Property" value={propertyId} onChange={chooseProperty}>
               <option value="" disabled>
                 Choose a vacant property
               </option>

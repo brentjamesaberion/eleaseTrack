@@ -71,6 +71,12 @@ public class BillingService {
         return getBills(contract);
     }
 
+    /** When a tenant moves out (TenantService calls this), their rent bills and payments are deleted. */
+    public void deleteBillsAndPayments(Contract contract) {
+        billings.deleteAll(billings.findByContractIdOrderByPeriod(contract.id));
+        payments.deleteAll(payments.findByTenantIdOrderBySubmittedAtDesc(contract.tenantId));
+    }
+
     public Billing getBill(Long id) {
         return billings.findById(id).orElse(null); // the bill, or null if there is none
     }
