@@ -34,7 +34,7 @@ async function readAnswer(response) {
   }
 
   if (!response.ok) {
-    let message = 'Something went wrong. Is the backend running?'
+    let message = 'Something went wrong'
     if (data !== null && data.detail) {
       message = data.detail // the backend's own message, e.g. "Wrong username or password"
     }

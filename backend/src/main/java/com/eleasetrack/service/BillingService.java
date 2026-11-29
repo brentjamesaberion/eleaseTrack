@@ -80,6 +80,8 @@ public class BillingService {
         // How many whole months the advance pays for. P 30,000 advance / P 15,000 rent = 2 months.
         int advanceMonths = contract.advanceAmount.divide(contract.monthlyRent, 0, RoundingMode.DOWN).intValue();
 
+        // Bills start at the move-in month. The advance pays for the first months:
+        // moved in Oct 25 with 1 month advance -> Oct paid by advance, Nov 25 due, ...
         YearMonth month = YearMonth.from(contract.startDate);
         YearMonth thisMonth = YearMonth.from(LocalDate.now());
         int monthNumber = 0; // 0 = the move-in month, 1 = the month after...

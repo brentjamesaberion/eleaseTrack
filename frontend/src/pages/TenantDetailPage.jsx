@@ -8,7 +8,6 @@ import { initials, longDate, monthLabel, peso } from '../lib/format'
 
 /** The text for one month's bill, e.g. "P 4,500 left of P 15,000" */
 function billText(bill) {
-  if (bill.coveredByAdvance) return 'Paid by advance'
   if (Number(bill.balance) === 0) return 'Paid'
   if (Number(bill.paidAmount) > 0) return peso(bill.balance) + ' left of ' + peso(bill.amountDue)
   return peso(bill.amountDue) + ' unpaid'
@@ -107,7 +106,7 @@ export default function TenantDetailPage() {
                 <dd>{contract.dueDay}</dd>
               </div>
               <div className="kv__row">
-                <dt>Move-in</dt>
+                <dt>Day added</dt>
                 <dd>{longDate(contract.startDate)}</dd>
               </div>
               <div className="kv__row">

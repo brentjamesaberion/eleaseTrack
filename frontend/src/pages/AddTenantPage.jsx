@@ -109,13 +109,13 @@ export default function AddTenantPage() {
             </SelectField>
             <TextField label="Monthly rent" type="number" placeholder="15000" value={monthlyRent} onChange={setMonthlyRent} />
           </div>
-          <TextField label="Move-in date" type="date" value={startDate} onChange={setStartDate} />
+          <TextField label="Day added" type="date" value={startDate} onChange={setStartDate} />
           <div className="field-pair">
             <TextField label="Deposit" type="number" value={depositAmount} onChange={setDepositAmount} />
             <TextField label="Advance" type="number" value={advanceAmount} onChange={setAdvanceAmount} />
           </div>
           <p className="row__sub" style={{ margin: 0 }}>
-            Rent is due every month on the move-in day. Each whole month of advance pays for one of the first months.
+            Rent is due every month on the day the tenant was added. Each whole month of advance pays for one of the first months.
           </p>
         </div>
 

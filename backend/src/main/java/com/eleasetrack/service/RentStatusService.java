@@ -51,7 +51,7 @@ public final class RentStatusService {
         if (totalOwed.compareTo(BigDecimal.ZERO) == 0) {
             info.status = "PAID";
             // Paid up: show when the NEXT bill will be due.
-            YearMonth next = YearMonth.from(today); // no bills yet: this month
+            YearMonth next = YearMonth.from(contract.startDate); // no bills yet (moves in later): the move-in month
             if (!bills.isEmpty()) {
                 Billing lastBill = bills.get(bills.size() - 1);
                 next = YearMonth.parse(lastBill.period).plusMonths(1); // the month after the last bill

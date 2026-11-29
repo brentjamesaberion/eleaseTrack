@@ -22,7 +22,7 @@ public class Contract {
 
     public BigDecimal monthlyRent;
     public Integer dueDay;        // rent is due on this day every month (= the move-in day)
-    public LocalDate startDate;   // move-in date
+    public LocalDate startDate;   // move-in date (the first bill is for the move-in month)
     public BigDecimal depositAmount;
     public BigDecimal advanceAmount; // each whole month of advance pays for one of the first months
 
