@@ -85,9 +85,11 @@ Some words you'll see:
 5. **Utilities never touch rent.** The tenant pays MCWD / Visayan Electric directly. The app
    only tracks "confirmed" or "not confirmed" and how many days late. Confirming a utility
    bill never creates a payment.
-6. **Moving out** (`TenantService.moveOut`): the tenant becomes `MOVED_OUT`, the contract
-   `ENDED`, the property `VACANT` again. Rent bills and payments stay as history; only the
-   tenant's *unconfirmed* utility bills are deleted. A moved-out tenant can't log in.
+6. **Moving out deletes the tenant completely** (`TenantService.moveOut`): the property
+   becomes `VACANT` again, and the tenant, their contract, login, rent bills, payments and
+   utility bills are all deleted. Each feature deletes its own tables:
+   `BillingService.deleteBillsAndPayments` (Feature 2) and
+   `UtilityService.deleteUtilityBills` (Feature 3).
 
 ## 4. The frontend
 
