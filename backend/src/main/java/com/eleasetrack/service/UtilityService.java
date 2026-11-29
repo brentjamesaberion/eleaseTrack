@@ -82,16 +82,9 @@ public class UtilityService {
         accounts.save(meter);
     }
 
-    /**
-     * When a tenant moves out (TenantService calls this), their NOT confirmed utility bills are
-     * deleted: they can't log in anymore to confirm them. Confirmed bills stay as history.
-     */
-    public void deleteUnconfirmed(Long tenantId) {
-        for (UtilityPeriod p : periods.findByTenantIdOrderByDueDateDesc(tenantId)) {
-            if (p.status.equals("UNCONFIRMED")) {
-                periods.delete(p);
-            }
-        }
+    /** When a tenant moves out (TenantService calls this), all their utility bills are deleted. */
+    public void deleteUtilityBills(Long tenantId) {
+        periods.deleteAll(periods.findByTenantIdOrderByDueDateDesc(tenantId));
     }
 
     public UtilityPeriod getPeriod(Long id) {

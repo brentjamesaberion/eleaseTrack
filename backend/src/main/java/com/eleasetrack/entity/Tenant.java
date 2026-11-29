@@ -22,8 +22,7 @@ public class Tenant {
     public String fullName;
     public String phone;
 
-    // "ACTIVE", or "MOVED_OUT" when they leave. We never delete a tenant, so their
-    // payment history stays.
+    // Always "ACTIVE". When a tenant moves out, they are deleted from the database.
     public String status;
 
     // ---- Extra info for the screens ----
@@ -32,7 +31,7 @@ public class Tenant {
     @Transient
     public Contract contract; // their latest contract (property, rent, dates)
     @Transient
-    public RentInfo rent;     // Paid / Due soon / Overdue, balance, due date (null if moved out)
+    public RentInfo rent;     // Paid / Due soon / Overdue, balance, due date
     @Transient
     public String username;   // their login, or null
 }

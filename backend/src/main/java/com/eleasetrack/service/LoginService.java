@@ -43,9 +43,6 @@ public class LoginService {
         }
 
         Tenant tenant = tenants.findById(user.tenantId).orElse(null);
-        if (tenant.status.equals("MOVED_OUT")) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "This tenant has moved out");
-        }
         return Map.of("role", "TENANT", "name", tenant.fullName, "tenantId", tenant.id);
     }
 }

@@ -40,9 +40,9 @@ public class TenantController {
         return tenantService.addTenant(form);
     }
 
-    /** PUT /api/tenants/5/move-out -> the tenant, now MOVED_OUT (the property becomes vacant) */
+    /** PUT /api/tenants/5/move-out -> deletes tenant 5 and everything about them (the property becomes vacant) */
     @PutMapping("/api/tenants/{id}/move-out")
-    public Tenant moveOut(@PathVariable Long id) {
-        return tenantService.moveOut(id);
+    public void moveOut(@PathVariable Long id) {
+        tenantService.moveOut(id);
     }
 }

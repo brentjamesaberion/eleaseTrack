@@ -8,7 +8,6 @@ const PILLS = {
   REJECTED: { text: 'Rejected', color: 'overdue' },
   OCCUPIED: { text: 'Occupied', color: 'paid' },
   VACANT: { text: 'Vacant', color: 'neutral' },
-  MOVED_OUT: { text: 'Moved out', color: 'neutral' },
   CONFIRMED: { text: 'Confirmed', color: 'paid' },
   UNCONFIRMED: { text: 'Not confirmed', color: 'due' },
 }
