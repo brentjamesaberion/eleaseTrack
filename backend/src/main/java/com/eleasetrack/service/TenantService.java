@@ -17,7 +17,7 @@ import com.eleasetrack.repository.TenantRepository;
 import com.eleasetrack.repository.PropertyRepository;
 import com.eleasetrack.repository.UserRepository;
 
-/** The rules about tenants and their contracts. */
+
 @Service
 public class TenantService {
 
